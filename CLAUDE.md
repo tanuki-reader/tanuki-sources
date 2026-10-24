@@ -26,7 +26,7 @@ The app mounts this repo as a git submodule at `native/tanuki-sources` (`.gitmod
 There is **no root Cargo workspace.** Every crate (`source-api`, `xtask`, each `sources/*`) has its own
 `Cargo.toml`, `Cargo.lock` and `target/`; run cargo from inside the crate or pass `--manifest-path`.
 
-Current sources: `mangadex` (en + pt-BR bundles), `mangafire` (en + pt-BR), `hipercool` (pt-BR),
+Current sources: `mangadex` (en + pt-BR bundles), `mangafire` (en + pt-BR),
 `mangapill` (en, HTML scraping), `nexusmangas` (pt-BR, Supabase API).
 `hello` (conformance fixture, keep it) and `manhastro` (pt-BR) build but are **not** in `bundles.toml`,
 so they aren't published.
@@ -152,7 +152,7 @@ bare `cargo build` and rust-analyzer work; exactly one language feature must be 
    `crate-type = ["cdylib"]` and the release profile.
 3. Implement `Source` (start with `meta`, `manga_list`, `manga_details`, `chapter_list`,
    `chapter_pages`), call `export_source!`. Use the existing crates as the pattern: `mangadex` (JSON
-   API), `hipercool` (tRPC), `mangafire` (signed token, `vrf.rs`), `manhastro` (JSON API),
+   API), `mangafire` (signed token, `vrf.rs`), `manhastro` (JSON API),
    `mangapill` (HTML scraping), `nexusmangas` (Supabase/PostgREST, POST body).
 4. Add a `[[bundle]]` to `bundles.toml` (`id` = `meta().id`; add `feature` for per-language builds).
 5. Run `xtask build --out out`, then load the bundle in the app via a local repo (see "Testing in the app").
@@ -196,7 +196,8 @@ submodule pointer + `Wire.kt`/`SourceAbi.kt` in the app); say so in the commit m
 - Don't publish changed bytes under an unchanged `meta().version`, and don't let `meta().id` drift from
   `bundles.toml`.
 - Don't implement Cloudflare solving, cookie jars or retries in a source: the host owns that layer.
-- Don't scrape adult-only sites into first-party bundles without a deliberate decision from the maintainer.
+- Don't add adult-only (`nsfw: true`) sources here. They live in `tanuki-sources-nsfw`, which submodules this
+  repo for the SDK and `xtask` (`xtask build --root`).
 - Don't use "Mihon" or "Tachiyomi" branding or package names, and don't copy Keiyoushi extension code
   verbatim (see "Adding a source").
 - Don't commit `target/` or `out/` (both are in `.gitignore`).

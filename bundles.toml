@@ -25,10 +25,6 @@ crate = "mangafire"
 feature = "lang-pt-br"
 
 [[bundle]]
-id = "hipercool"
-crate = "hipercool"
-
-[[bundle]]
 id = "mangapill"
 crate = "mangapill"
 

@@ -12,7 +12,7 @@ Sources worth porting to Tanuki, taken from the extensions Mihon users run via t
 
 ## Already in Tanuki
 
-MangaDex (en, pt-BR), MangaFire (en, pt-BR), Hipercool (pt-BR), MangaPill (en), Nexus Mangás (pt-BR),
+MangaDex (en, pt-BR), MangaFire (en, pt-BR), Hipercool (pt-BR, in `tanuki-sources-nsfw`), MangaPill (en), Nexus Mangás (pt-BR),
 Manhastro (pt-BR, built but not in
 `bundles.toml`).
 
