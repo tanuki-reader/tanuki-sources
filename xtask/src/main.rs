@@ -1,9 +1,10 @@
 //! `cargo run --manifest-path xtask/Cargo.toml -- <command>`
 //!
-//! - `build --out DIR [--previous DIR]` — builds every bundle in `bundles.toml`, validates it, and
-//!   writes the static repo (`repo.json`, `index.json`, `index.json.sig`, `wasm/`) to `DIR`. Signs when
-//!   `TANUKI_SIGNING_KEY` (base64 ed25519 seed) is set. `--previous` is the last published repo, for
-//!   the version-bump gate.
+//! - `build --out DIR [--previous DIR] [--root DIR]` — builds every bundle in `bundles.toml`, validates
+//!   it, and writes the static repo (`repo.json`, `index.json`, `index.json.sig`, `wasm/`) to `DIR`. Signs
+//!   when `TANUKI_SIGNING_KEY` (base64 ed25519 seed) is set. `--previous` is the last published repo, for
+//!   the version-bump gate. `--root` is the repo holding `bundles.toml` and `sources/` (default: this
+//!   one), so a repo that submodules this one (tanuki-sources-nsfw) builds with the same gate.
 //! - `keygen` — prints a new signing seed and its public key.
 
 use base64::{engine::general_purpose::STANDARD as BASE64, Engine as _};
@@ -104,7 +105,7 @@ fn main() {
     let result = match args.first().map(String::as_str) {
         Some("build") => build(&args[1..]),
         Some("keygen") => keygen(),
-        _ => Err("usage: xtask build --out DIR [--previous DIR] | xtask keygen".into()),
+        _ => Err("usage: xtask build --out DIR [--previous DIR] [--root DIR] | xtask keygen".into()),
     };
     if let Err(error) = result {
         eprintln!("error: {error}");
@@ -122,7 +123,10 @@ fn flag(args: &[String], name: &str) -> Option<PathBuf> {
 
 fn build(args: &[String]) -> Result<()> {
     let out = flag(args, "--out").ok_or("--out DIR is required")?;
-    let root = repo_root();
+    let root = match flag(args, "--root") {
+        Some(dir) => dir.canonicalize().map_err(|e| format!("--root {}: {e}", dir.display()))?,
+        None => repo_root(),
+    };
     let bundles: Bundles = toml::from_str(&read_text(&root.join("bundles.toml"))?)
         .map_err(|e| format!("bundles.toml: {e}"))?;
     let previous = match flag(args, "--previous").map(|dir| dir.join("index.json")) {
