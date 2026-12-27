@@ -163,7 +163,7 @@ bare `cargo build` and rust-analyzer work; exactly one language feature must be 
    `crate-type = ["cdylib"]` and the release profile.
 3. Implement `Source` (start with `meta`, `manga_list`, `manga_details`, `chapter_list`,
    `chapter_pages`), call `export_source!`. Use the existing crates as the pattern: `mangadex` (JSON
-   API), `mangafire` (signed token, `vrf.rs`), `manhastro` (JSON API),
+   API), `mangafire` (signed, encrypted API; keys read in a hidden page, `api.rs`), `manhastro` (JSON API),
    `mangapill` (HTML scraping), `nexusmangas` (Supabase/PostgREST, POST body).
 4. Add a `[[bundle]]` to `bundles.toml` (`id` = `meta().id`; add `feature` for per-language builds).
 5. Run `xtask build --out out`, then load the bundle in the app via a local repo (see "Testing in the app").

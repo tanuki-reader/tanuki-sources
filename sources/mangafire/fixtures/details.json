@@ -1,0 +1,177 @@
+{
+ "data": {
+  "id": "dkw",
+  "slug": "one-piece",
+  "url": "/title/dkw-one-piece",
+  "title": "One Piece",
+  "type": "manga",
+  "status": "releasing",
+  "content_rating": "safe",
+  "poster": {
+   "small": "https://s.mfcdn.nl/images/poster/1/69/169ec28da56827dee7912155a336cf21@100.webp",
+   "medium": "https://s.mfcdn.nl/images/poster/1/69/169ec28da56827dee7912155a336cf21@300.webp",
+   "large": "https://s.mfcdn.nl/images/poster/1/69/169ec28da56827dee7912155a336cf21.webp"
+  },
+  "latest_chapter": 1203,
+  "chapter_updated_at": 1798264800,
+  "year": 1997,
+  "rank": 2,
+  "rated_avg": 9.69,
+  "alt_titles": [
+   "ワンピース",
+   "Ван Піс",
+   "One Piece. Большой куш"
+  ],
+  "synopsis_html": "Gol D. Roger, a man referred to as the &quot;Pirate King,&quot; is set to be executed by the World Government. But just before his demise, he confirms the existence of a great treasure, One Piece, located somewhere within the vast ocean known as the Grand Line. Announcing that One Piece can be claim",
+  "rating": {
+   "average": 9.7,
+   "count": 1552
+  },
+  "follows": 70314,
+  "languages": [
+   "en",
+   "es",
+   "es-la",
+   "fr",
+   "ja",
+   "pt-br"
+  ],
+  "has_volumes": true,
+  "links": [
+   {
+    "site": "mal",
+    "name": "MyAnimeList",
+    "host": "myanimelist.net",
+    "url": "https://myanimelist.net/manga/13"
+   },
+   {
+    "site": "al",
+    "name": "AniList",
+    "host": "anilist.co",
+    "url": "https://anilist.co/manga/30013"
+   },
+   {
+    "site": "mu",
+    "name": "MangaUpdates",
+    "host": "mangaupdates.com",
+    "url": "https://mangaupdates.com/series/pb8uwds"
+   },
+   {
+    "site": "md",
+    "name": "MangaDex",
+    "host": "mangadex.org",
+    "url": "https://mangadex.org/title/a1c7c817-4e59-43b7-9365-09675a149a6f"
+   },
+   {
+    "site": "mb",
+    "name": "MangaBaka",
+    "host": "mangabaka.org",
+    "url": "https://mangabaka.org/377"
+   }
+  ],
+  "mal_id": "13",
+  "anilist_id": "30013",
+  "genres": [
+   {
+    "id": 1,
+    "name": "Action"
+   },
+   {
+    "id": 5,
+    "name": "Comedy"
+   },
+   {
+    "id": 6,
+    "name": "Drama"
+   },
+   {
+    "id": 78,
+    "name": "Adventure"
+   },
+   {
+    "id": 79,
+    "name": "Fantasy"
+   },
+   {
+    "id": 268921,
+    "name": "Crime"
+   },
+   {
+    "id": 268924,
+    "name": "Medical"
+   }
+  ],
+  "themes": [
+   {
+    "id": 268934,
+    "name": "Animals"
+   },
+   {
+    "id": 268935,
+    "name": "Cooking"
+   },
+   {
+    "id": 268939,
+    "name": "Genderswap"
+   },
+   {
+    "id": 268948,
+    "name": "Military"
+   },
+   {
+    "id": 268949,
+    "name": "Monster Girls"
+   },
+   {
+    "id": 268952,
+    "name": "Ninja"
+   },
+   {
+    "id": 268958,
+    "name": "Samurai"
+   },
+   {
+    "id": 268969,
+    "name": "Zombies"
+   }
+  ],
+  "demographics": [
+   {
+    "id": 268918,
+    "name": "Shounen"
+   }
+  ],
+  "formats": [
+   {
+    "id": 268972,
+    "name": "Award Winning"
+   }
+  ],
+  "tags": [
+   {
+    "id": 4964,
+    "name": "underwater"
+   },
+   {
+    "id": 6277,
+    "name": "island"
+   },
+   {
+    "id": 7316,
+    "name": "henshin"
+   }
+  ],
+  "authors": [
+   {
+    "id": 281134,
+    "name": "Oda Eiichirou (尾田栄一郎)"
+   }
+  ],
+  "artists": [
+   {
+    "id": 289138,
+    "name": "Oda Eiichirou (尾田栄一郎)"
+   }
+  ]
+ }
+}

@@ -24,6 +24,7 @@ jobs:
       - name: Tests
         run: |
           (cd source-api && cargo test --locked --all-features)
+          (cd sources/mangafire && cargo test --locked)
           (cd xtask && cargo test --locked)
 
       - name: Last published repo

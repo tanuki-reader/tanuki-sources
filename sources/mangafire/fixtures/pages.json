@@ -1,0 +1,60 @@
+{
+ "data": {
+  "id": "k36d2wk",
+  "number": 1203,
+  "name": "Heroic Steps",
+  "volume": null,
+  "language": "en",
+  "type": "unofficial",
+  "created_at": 1798264800,
+  "updated_at": 1798264800,
+  "title": {
+   "id": "dkw",
+   "slug": "one-piece",
+   "url": "/title/dkw-one-piece",
+   "title": "One Piece",
+   "type": "manga",
+   "content_rating": "safe",
+   "poster": {
+    "small": "https://s.mfcdn.nl/images/poster/1/69/169ec28da56827dee7912155a336cf21@100.webp",
+    "medium": "https://s.mfcdn.nl/images/poster/1/69/169ec28da56827dee7912155a336cf21@300.webp",
+    "large": "https://s.mfcdn.nl/images/poster/1/69/169ec28da56827dee7912155a336cf21.webp"
+   },
+   "languages": [
+    "en",
+    "es",
+    "es-la",
+    "fr",
+    "ja",
+    "pt-br"
+   ],
+   "has_volumes": true,
+   "latest_chapter": 1203,
+   "latest_volume": 117,
+   "mal_id": "13",
+   "anilist_id": "30013",
+   "mangabaka_id": "377"
+  },
+  "pages": {
+   "items": [
+    {
+     "url": "https://l1n.mfcdn2.xyz/mf/12a3db61fa0d4f41a6d8795897a7e8059637ac445fbba1b34b5a37edf329c58d235ddf1e496423eaff35/h/p.jpg",
+     "width": 1400,
+     "height": 2044
+    },
+    {
+     "url": "https://l1n.mfcdn2.xyz/mf/12a3db61fa0d4f41a6d8795897a7e8059637ac445fbba1b3485a37edf329c58d235ddf1e496423eaff35/h/p.jpg",
+     "width": 1100,
+     "height": 1606
+    }
+   ]
+  },
+  "prev": {
+   "id": "4nror0j",
+   "number": 1202,
+   "language": "en",
+   "url": "/title/dkw-one-piece/chapter/4nror0j"
+  },
+  "next": null
+ }
+}

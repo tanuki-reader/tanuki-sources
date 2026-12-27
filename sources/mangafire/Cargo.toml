@@ -2,7 +2,7 @@
 name = "tanuki-source-mangafire"
 version = "0.1.0"
 edition = "2021"
-description = "MangaFire source for Tanuki — the first Cloudflare-fronted source, with VRF-signed API requests."
+description = "MangaFire source for Tanuki — the first Cloudflare-fronted source, with signed and encrypted API requests."
 publish = false
 
 [lib]
@@ -15,11 +15,17 @@ lang-en = []
 lang-pt-br = []
 
 [dependencies]
-tanuki-source-api = { path = "../../source-api" }
+# `browser`: the signing keys come from the site's own script, run in the app's browser (ABI 5).
+tanuki-source-api = { path = "../../source-api", features = ["browser"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-# VRF token: the signed value is emitted URL-safe base64 (no padding); see vrf.rs.
+# The vrf token: HMAC-SHA256, emitted as URL-safe base64. See api.rs.
 base64 = { version = "0.22", default-features = false, features = ["alloc"] }
+hmac = { version = "0.12", default-features = false }
+sha2 = { version = "0.10", default-features = false }
+# Encrypted replies: AES-256-GCM over raw-deflated JSON.
+aes-gcm = { version = "0.10", default-features = false, features = ["aes", "alloc"] }
+miniz_oxide = { version = "0.8", default-features = false, features = ["with-alloc"] }
 
 [profile.release]
 opt-level = "z"

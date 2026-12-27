@@ -1,0 +1,42 @@
+{
+ "data": [
+  {
+   "id": "k36d2wk",
+   "number": 1203,
+   "name": "Heroic Steps",
+   "volume": null,
+   "language": "en",
+   "type": "unofficial",
+   "created_at": 1798264800,
+   "updated_at": 1798264800
+  },
+  {
+   "id": "1k9orqn",
+   "number": 1202,
+   "name": "I Want To Live",
+   "volume": 117,
+   "language": "en",
+   "type": "official",
+   "created_at": 1797802216,
+   "updated_at": 1797802216
+  },
+  {
+   "id": "4nror0j",
+   "number": 1202,
+   "name": "I Want to Live",
+   "volume": 117,
+   "language": "en",
+   "type": "unofficial",
+   "created_at": 1797526800,
+   "updated_at": 1797638406
+  }
+ ],
+ "meta": {
+  "page": 1,
+  "limit": 3,
+  "has_more": true,
+  "total": 2456,
+  "last_page": 819,
+  "language": "en"
+ }
+}
