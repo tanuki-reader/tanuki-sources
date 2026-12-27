@@ -37,7 +37,7 @@ so they aren't published.
 
 ```bash
 # Setup: rustup only. rust-toolchain.toml pins the compiler (1.97.1) and adds wasm32-unknown-unknown.
-(cd source-api && cargo test --locked)        # wire fixtures; CI runs this
+(cd source-api && cargo test --locked --all-features)   # wire fixtures, the browser ones too; CI runs this
 (cd xtask && cargo test --locked)             # CI runs this too
 
 # Build every published bundle, validate it, write the static repo (unsigned without the key)
@@ -88,6 +88,11 @@ key for that URL only. Then install the source from "Available". Notes:
   clock or syscalls. The only way out is `fetch()` and `log()`, supplied by the host. All HTTP goes
   through the app's Cloudflare-aware client, which is the point: a source can't route around it, and it
   never solves Cloudflare itself. Don't try to keep state between calls; re-derive it or fetch it.
+- With the SDK's `browser` feature a source can also call `browser()` (ABI 5): run a page of its own as
+  if served from its site and get back what the page's script reports (MangaFire reads its signing keys
+  this way), or put a site's own check (a captcha) in front of the user and wait for its cookie. The host
+  remembers a page's answer, which is what lets a stateless source afford it. Only for what no `fetch`
+  can do: it blocks for seconds, and with no one to ask (a background update) a check fails.
 - `fetch()` returns non-2xx responses as `Ok`. Check `HttpResponse::status` yourself.
 - `Source::meta()` runs on every app launch to build the source list: keep it cheap, **never fetch**.
 - Only `meta()` is required. Unimplemented exports report "unsupported" instead of failing the load.
@@ -127,10 +132,16 @@ bare `cargo build` and rust-analyzer work; exactly one language feature must be 
    `null`). Both test against the golden JSON in `source-api/fixtures/v<ABI>/` (`cargo test` here,
    `WireFixtureTest` in the app's `:core:source`). Change a wire shape → update the fixture → change both
    sides in the **same change**, which means a commit here and a submodule bump in the app.
-4. **Only a breaking change bumps the ABI.** A new optional field or export keeps `ABI_VERSION` (now `4`,
-   `source-api/src/abi.rs`). A breaking one bumps it here **and** `SourceAbi.VERSION` in the app
-   (`App/core/source/.../abi/SourceAbi.kt`) together, and adds a new `fixtures/v<N>/`. The app runs
-   `SourceAbi.MIN_SUPPORTED..VERSION` and refuses anything outside it at load time.
+4. **Only a breaking change bumps the ABI.** A new optional field or export keeps `ABI_VERSION`
+   (`source-api/src/abi.rs`). A breaking one bumps `ABI_VERSION_LATEST` here **and** `SourceAbi.VERSION`
+   in the app (`App/core/source/.../abi/SourceAbi.kt`) together, and adds a new `fixtures/v<N>/`. The app
+   runs `SourceAbi.MIN_SUPPORTED..VERSION` and refuses anything outside it at load time. A bundle reports
+   the oldest revision with every import it uses (4, or 5 with the `browser` feature), and `xtask` checks
+   that against its imports, so a source that doesn't need a new import still runs on older apps.
+   **An SDK change must not move other bundles' bytes**, or each needs a version bump to publish: bundles
+   carry `lib.rs`'s panic locations (`file:line`), so add to `lib.rs` at the end, and gate what a feature
+   adds to `wire.rs` behind that feature (new derives there change every bundle). Check by building the
+   other sources before and after.
 5. **Listings are the contract's.** `meta()` declares which `Listing` variants (`Popular`, `Latest`,
    `New`) the source serves; it can't invent or label one. The app owns the tab names so they can be
    translated. Serve none and the app shows the default catalog with no tabs.

@@ -60,8 +60,9 @@ To publish it, add a `[[bundle]]` to `bundles.toml`.
   (`Popular`, `Latest`, `New`) your source serves — you can't invent one or label it. The app owns the
   tab name so it can be translated. Serve none and the app shows your default catalog with no tabs.
 - **Only a breaking change bumps the ABI.** A new optional field or export keeps `ABI_VERSION`. A
-  breaking one bumps `ABI_VERSION` here and `SourceAbi.VERSION` in the app; the app runs
-  `SourceAbi.MIN_SUPPORTED..VERSION` and refuses anything outside it at load time.
+  breaking one bumps `ABI_VERSION_LATEST` here and `SourceAbi.VERSION` in the app; the app runs
+  `SourceAbi.MIN_SUPPORTED..VERSION` and refuses anything outside it at load time. Your bundle reports the
+  oldest revision with the imports it uses: 4, or 5 if you turn on the SDK's `browser` feature.
 
 ## Publishing
 

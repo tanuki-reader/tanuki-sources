@@ -23,7 +23,7 @@ jobs:
       # rust-toolchain.toml pins the compiler and the wasm32 target; rustup installs it on first use.
       - name: Tests
         run: |
-          (cd source-api && cargo test --locked)
+          (cd source-api && cargo test --locked --all-features)
           (cd xtask && cargo test --locked)
 
       - name: Last published repo

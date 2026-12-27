@@ -71,7 +71,7 @@ caching safe.
 | `sources[].id` | string | The source's id, the same as its `source_meta().id`. Ids are global: two repos offering the same id offer the same source. |
 | `name`, `lang` | string | From `source_meta()`. `lang` is a BCP-47 tag (`en`, `pt-BR`); the app shows it as a language name. |
 | `version` | int | `source_meta().version`. Monotonic: it drives updates, and changed bytes must come with a higher version. |
-| `abi` | int | The bundle's `abi_version()`. The app installs only `SourceAbi.MIN_SUPPORTED..VERSION` (4..4 today). Others are listed as "Needs a newer Tanuki" or "Outdated", with no action. |
+| `abi` | int | The bundle's `abi_version()`. The app installs only `SourceAbi.MIN_SUPPORTED..VERSION` (4..5 today; a bundle reports 5 only when it uses the `browser` import). Others are listed as "Needs a newer Tanuki" or "Outdated", with no action. |
 | `nsfw` | bool | Adult-only source. Hidden unless the user turned on "Show adult content". |
 | `baseUrl`, `iconUrl` | string? | From `source_meta()`, omitted when absent. The icon is fetched from the source's site, not hosted in the repo. |
 | `listings` | string[] | Which of the contract's listings it serves (`popular`, `latest`, `new`). |

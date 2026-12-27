@@ -1,4 +1,4 @@
-//! The mechanical half of the ABI: linear-memory allocation, `(ptr,len)` packing, and the two host
+//! The mechanical half of the ABI: linear-memory allocation, `(ptr,len)` packing, and the host
 //! imports. This is the **only** module in the SDK containing `unsafe`, and the only one a source
 //! author never has to read.
 //!
@@ -13,15 +13,21 @@
 //!   - the **guest** allocates the output buffer via [`tanuki_alloc`]; the **host** frees it after
 //!     reading. The guest must NOT free what it returns.
 //!
-//! Calls *out of* the guest ([`http_request`]):
+//! Calls *out of* the guest ([`http_request`], [`browser`]):
 //!   - the **guest** passes a pointer into its own memory (a live `Vec`); the host only reads it
 //!   - the **host** allocates the reply via [`tanuki_alloc`]; the **guest** frees it after reading.
 
 use std::alloc::Layout;
 
-/// ABI revision this SDK speaks. Must equal `SourceAbi.VERSION` on the host, which refuses to run a
-/// guest reporting anything else.
-pub const ABI_VERSION: i32 = 4;
+/// Newest ABI revision this SDK speaks; equals `SourceAbi.VERSION` on the host. Revision 5 added the
+/// [`browser`] import.
+pub const ABI_VERSION_LATEST: i32 = 5;
+
+/// The revision this bundle reports from `abi_version()`: the oldest one that has every import it uses.
+/// The host runs `SourceAbi.MIN_SUPPORTED..VERSION` and lists a bundle above its own `VERSION` as needing
+/// a newer app, so a source that never calls [`browser`] stays on 4 and keeps running on hosts that
+/// predate it. Enabling the SDK's `browser` feature (the only way to call it) moves the bundle to 5.
+pub const ABI_VERSION: i32 = if cfg!(feature = "browser") { 5 } else { 4 };
 
 /// Allocates `size` bytes in linear memory and returns the pointer as an `i32`.
 ///
@@ -125,6 +131,7 @@ pub unsafe fn take_from_host(packed: i64) -> Vec<u8> {
 // --- Host imports -------------------------------------------------------------------------------
 // Bound by the engine under the import module "tanuki" (SourceAbi.Imports.MODULE). These are the
 // ONLY capabilities a source has: it cannot open a socket, touch the filesystem, or read a clock.
+// An import a source never calls is dropped by the linker, so declaring one here costs nothing.
 
 #[link(wasm_import_module = "tanuki")]
 extern "C" {
@@ -134,6 +141,12 @@ extern "C" {
     ///
     /// Synchronous from here — the host blocks its worker thread on a suspending Ktor call.
     pub fn http_request(ptr: i32, len: i32) -> i64;
+
+    /// `browser(ptr,len) -> packed(ptr,len)`, ABI 5. Input is `BrowserRequest` JSON in guest memory; the
+    /// reply is an `Envelope<String>` JSON in a host-allocated buffer the guest must free, like
+    /// [`http_request`]'s. Synchronous from here: the host blocks for as long as the page takes.
+    #[cfg(feature = "browser")]
+    pub fn browser(ptr: i32, len: i32) -> i64;
 
     /// `log(level, ptr, len)`. `level` is the ordinal of `LogLevel`; the message is UTF-8 in guest
     /// memory. No return value.

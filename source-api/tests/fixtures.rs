@@ -1,5 +1,6 @@
 //! Golden wire fixtures: the guest half of the contract check (the host half is `WireFixtureTest` in
-//! `:core:source`). Both read `fixtures/v4/`, so a shape that drifts on either side fails that side.
+//! `:core:source`). Both read the newest revision's `fixtures/v<N>/`, so a shape that drifts on either side
+//! fails that side.
 //!
 //! Guest → host types are built here and serialized; the JSON must equal the fixture. Host → guest
 //! types are deserialized from the fixture and checked field by field. The `full` fixtures set every
@@ -9,7 +10,7 @@ use std::collections::BTreeMap;
 use tanuki_source_api::*;
 
 fn fixture(name: &str) -> serde_json::Value {
-    let path = format!("{}/fixtures/v{}/{name}.json", env!("CARGO_MANIFEST_DIR"), ABI_VERSION);
+    let path = format!("{}/fixtures/v{}/{name}.json", env!("CARGO_MANIFEST_DIR"), ABI_VERSION_LATEST);
     let text = std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{path}: {e}"));
     serde_json::from_str(&text).unwrap()
 }
@@ -145,4 +146,34 @@ fn requests() {
     assert_eq!(read::<MangaDetailsRequest>("manga_details_request.full").manga_key, "a1b2");
     assert_eq!(read::<ChapterListRequest>("chapter_list_request.full").manga_key, "a1b2");
     assert_eq!(read::<ChapterPagesRequest>("chapter_pages_request.full").chapter_key, "ch-1");
+}
+
+#[cfg(feature = "browser")]
+#[test]
+fn browser_requests() {
+    let page = BrowserRequest {
+        url: "https://mangafire.to/".into(),
+        html: Some("<script type=\"module\">tanuki.resolve(location.origin)</script>".into()),
+        cookie: None,
+    };
+    assert_writes(&page, "browser_request.page");
+    let check = BrowserRequest {
+        url: "https://mangafire.to/@waf/challenge?return=/".into(),
+        html: None,
+        cookie: Some("waf_pass".into()),
+    };
+    assert_writes(&check, "browser_request.check");
+}
+
+#[cfg(feature = "browser")]
+#[test]
+fn browser_responses() {
+    let ok: Envelope<String> = read("browser_response.ok");
+    assert_eq!(ok.ok.as_deref(), Some("{\"prefix\":\"je9\"}"));
+    assert!(ok.error.is_none());
+    let error: Envelope<String> = read("browser_response.error");
+    assert!(error.ok.is_none());
+    let error = error.error.unwrap();
+    assert_eq!(error.message, "No one is there to pass the check.");
+    assert_eq!(error.code.as_deref(), Some("unavailable"));
 }

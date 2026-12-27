@@ -9,6 +9,11 @@ publish = false
 # rlib: this is linked into each source crate, which is itself the cdylib compiled to .wasm.
 crate-type = ["rlib"]
 
+[features]
+# The `browser` host import (ABI 5): lets a source run a page in the app's browser, or ask the user to pass
+# a site's check. Turning it on is what makes the bundle report ABI 5; see `ABI_VERSION` in abi.rs.
+browser = []
+
 [dependencies]
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

@@ -14,8 +14,11 @@
 use serde::{Deserialize, Serialize};
 
 /// Result wrapper for every fallible export, so a guest reports failure in-band instead of trapping.
-/// Exactly one of `ok` / `error` is set. Mirrors `Wire.Envelope`.
+/// Exactly one of `ok` / `error` is set. Mirrors `Wire.Envelope`. Also the `browser` import's reply, as
+/// `Envelope<String>`, so with that feature it reads as well as writes. (Gated, like everything the feature
+/// adds here: new code in this file shifts every bundle's bytes, not only the ones that use it.)
 #[derive(Serialize)]
+#[cfg_attr(feature = "browser", derive(Deserialize))]
 #[serde(rename_all = "camelCase")]
 pub struct Envelope<T> {
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -26,11 +29,12 @@ pub struct Envelope<T> {
 
 /// A structured guest-side failure. Mirrors `Wire.AbiError`; surfaces host-side as `SourceAbiException`.
 #[derive(Serialize, Debug, Clone)]
+#[cfg_attr(feature = "browser", derive(Deserialize))]
 #[serde(rename_all = "camelCase")]
 pub struct AbiError {
     pub message: String,
     /// Optional machine-readable kind, e.g. `"http"`, `"parse"`, `"not_found"`.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none", default)]
     pub code: Option<String>,
 }
 
@@ -324,6 +328,28 @@ pub struct HttpResponse {
     pub headers: std::collections::BTreeMap<String, String>,
     pub(crate) frame: Vec<u8>,
     pub(crate) body_offset: usize,
+}
+
+/// What a source asks of the host's browser (the `browser` import, ABI 5). Mirrors
+/// `Wire.BrowserRequestWire`. Set exactly one of `html` / `cookie`; `url` must be on the source's own site.
+///
+/// - **`html`: run a page.** The host loads this document as if served from `url` (so its origin, its
+///   cookies and what its scripts may fetch are `url`'s), out of sight, and answers with the string the page
+///   passes to `tanuki.resolve(value)`, or fails with what it passes to `tanuki.reject(reason)`. For a value
+///   only the site's own JavaScript can compute. The host remembers the answer for an identical `url` and
+///   `html` for a while: make the document differ (a query string on a script URL will do) to force a fresh run.
+/// - **`cookie`: ask the user.** The host shows `url` and finishes when the site sets this cookie to a new
+///   value: for a check only a person can pass, like a captcha. It keeps the cookie for the source's later
+///   requests to that host and answers with its value.
+#[cfg(feature = "browser")]
+#[derive(Serialize, Default)]
+#[serde(rename_all = "camelCase")]
+pub struct BrowserRequest {
+    pub url: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub html: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cookie: Option<String>,
 }
 
 /// Severity for the `log` import; the `i32` passed is this enum's ordinal, matching `Wire.LogLevel`.

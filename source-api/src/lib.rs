@@ -30,7 +30,7 @@
 //! ## What a source can and cannot do
 //!
 //! A source runs in a WASM sandbox with **no ambient capabilities**: no sockets, no filesystem, no
-//! clock, no syscalls. The only way out is [`fetch`] and [`log`], which the host supplies. That's
+//! clock, no syscalls. The only way out is [`fetch`] and [`log`] (and `browser`), which the host supplies. That's
 //! deliberate — routing all HTTP through the host is what lets its Cloudflare interceptor apply to
 //! every source uniformly, and what makes a source unable to route around it.
 //!
@@ -44,7 +44,7 @@ mod abi;
 mod util;
 mod wire;
 
-pub use abi::ABI_VERSION;
+pub use abi::{ABI_VERSION, ABI_VERSION_LATEST};
 pub use util::*;
 pub use wire::*;
 
@@ -282,5 +282,36 @@ pub mod __internal {
             Ok(bytes) => abi::bytes_to_host(&bytes),
             Err(_) => abi::bytes_to_host(b"{}"),
         }
+    }
+}
+
+// Appended here rather than beside `fetch` and `log` on purpose: every bundle carries this file's panic
+// locations (`lib.rs:<line>`), so moving a line above code that a source links changes every source's bytes,
+// and the publish gate then wants a version bump on each. Add to this file at the end.
+
+/// Asks the host's browser to run a page or to put a site's check in front of the user, and returns its
+/// answer: see [`BrowserRequest`] for the two shapes. Needs the SDK's `browser` feature, which makes the
+/// bundle report ABI 5.
+///
+/// Synchronous and slow by nature: a page run takes a second or two, a check as long as the person does.
+/// Fails with the host's error, whose `code` is `"unavailable"` when there is no browser or no one to ask
+/// (a background update), `"dismissed"` when the user closed the check, `"timeout"`, `"rejected"` when the
+/// page called `tanuki.reject`, or `"refused"` for a `url` off the source's site.
+#[cfg(feature = "browser")]
+pub fn browser(request: &BrowserRequest) -> Result<String, AbiError> {
+    let body = serde_json::to_vec(request)
+        .map_err(|e| AbiError::with_code(format!("Could not encode request: {e}"), "encode"))?;
+
+    let packed = unsafe { abi::browser(body.as_ptr() as i32, body.len() as i32) };
+    let reply = unsafe { abi::take_from_host(packed) };
+    if reply.is_empty() {
+        return Err(AbiError::with_code("Host returned an empty browser reply.", "unavailable"));
+    }
+    let envelope: Envelope<String> = serde_json::from_slice(&reply)
+        .map_err(|e| AbiError::with_code(format!("Could not decode the browser reply: {e}"), "parse"))?;
+    match (envelope.ok, envelope.error) {
+        (_, Some(error)) => Err(error),
+        (Some(value), None) => Ok(value),
+        (None, None) => Err(AbiError::with_code("The browser reply was empty.", "parse")),
     }
 }

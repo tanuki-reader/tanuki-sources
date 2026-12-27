@@ -213,6 +213,7 @@ fn describe(bundle: &Bundle, bytes: &[u8]) -> Result<Entry> {
     // The gate makes no network calls: http_request fails, as it does offline in the app.
     linker.func_wrap("tanuki", "http_request", |_: i32, _: i32| -> i64 { 0 }).unwrap();
     linker.func_wrap("tanuki", "log", |_: i32, _: i32, _: i32| {}).unwrap();
+    linker.func_wrap("tanuki", "browser", |_: i32, _: i32| -> i64 { 0 }).unwrap();
     let instance = linker
         .instantiate_and_start(&mut store, &module)
         .map_err(|e| fail(format!("instantiate: {e}")))?;
@@ -221,8 +222,13 @@ fn describe(bundle: &Bundle, bytes: &[u8]) -> Result<Entry> {
         .get_typed_func::<(), i32>(&store, "abi_version")
         .and_then(|f| f.call(&mut store, ()).map_err(Into::into))
         .map_err(|e| fail(format!("abi_version: {e}")))?;
-    if abi != tanuki_source_api::ABI_VERSION {
-        return Err(fail(format!("ABI v{abi}, but this SDK is v{}", tanuki_source_api::ABI_VERSION)));
+    // A bundle reports the oldest revision that has every import it uses (`ABI_VERSION` in the SDK): 5 if
+    // it calls `browser`, else 4. Higher would hide it from apps that can run it; lower would let an app
+    // without the import install it and fail to load it.
+    let uses_browser = module.imports().any(|import| import.module() == "tanuki" && import.name() == "browser");
+    let expected = if uses_browser { 5 } else { 4 };
+    if abi != expected || abi > tanuki_source_api::ABI_VERSION_LATEST {
+        return Err(fail(format!("ABI v{abi}, but its imports need exactly v{expected}")));
     }
     let packed = instance
         .get_typed_func::<(i32, i32), i64>(&store, "source_meta")
