@@ -56,6 +56,11 @@ const LANG: &str = language::API_TAG;
 /// artwork the site serves as a **raster** image — the brand logo is an SVG and the favicon an `.ico`,
 /// neither of which the app's image loader decodes. 180×180 is comfortably above the 34dp it's drawn at.
 const ICON_URL: &str = "https://mangadex.org/pwa/icons/icon-180.png";
+/// Who this source says it is. MangaDex sends any browser `User-Agent` on its API and cover hosts to a
+/// proof-of-work page only a real browser passes (since late 2026), and its API rules ask clients to name
+/// themselves, so this source doesn't take the app's browser UA: it sends this on every API call and
+/// cover. The at-home page servers take either.
+const USER_AGENT: &str = "Tanuki (+https://github.com/tanuki-reader/tanuki)";
 
 /// Everything that differs between this crate's language builds, in one place.
 ///
@@ -100,8 +105,9 @@ impl Source for MangaDex {
             // v2 adds chapter_list and the icon; v3 moves to the contract's listing vocabulary;
             // v4 adds manga_details and trims browse to the fields the grid actually renders;
             // v5 adds chapter_pages (page images via the at-home server);
-            // v6 makes the language a build-time choice, adding the pt-BR bundle.
-            version: Some(10),
+            // v6 makes the language a build-time choice, adding the pt-BR bundle;
+            // v11 names itself (USER_AGENT), which MangaDex now requires.
+            version: Some(11),
             icon_url: Some(ICON_URL.to_string()),
             nsfw: false,
             // Both of the contract's listings map onto a MangaDex sort order — see build_list_url.
@@ -207,7 +213,7 @@ export_source!(MangaDex);
 /// unparseable JSON into a `"parse"` one. The Cloudflare `cf_clearance` cookie (when it exists) is
 /// added by the host, not here.
 fn get_json<T: DeserializeOwned>(url: &str) -> Result<T, AbiError> {
-    let response = fetch(&HttpRequest::get(url))?;
+    let response = fetch(&HttpRequest::get(url).header("User-Agent", USER_AGENT))?;
     if !(200..300).contains(&response.status) {
         return Err(AbiError::with_code(
             format!("MangaDex returned HTTP {}", response.status),
@@ -345,8 +351,7 @@ fn map_list_manga(api: &ApiManga<ListAttributes>) -> Manga {
         title: pick_title(&api.attributes.title, &api.attributes.alt_titles),
         original_title: None,
         cover_url: api.cover_url(),
-        // MangaDex's cover CDN serves images with no Referer or UA requirement.
-        cover_headers: BTreeMap::new(),
+        cover_headers: cover_headers(),
         author: api.author(),
         description: None,
         status: api.attributes.status.clone(),
@@ -355,6 +360,11 @@ fn map_list_manga(api: &ApiManga<ListAttributes>) -> Manga {
         // can't stand in for `latest_chapter`; that one stays unset.
         ..Default::default()
     }
+}
+
+/// What the app sends with a cover: the cover host refuses a browser UA as the API does.
+fn cover_headers() -> BTreeMap<String, String> {
+    BTreeMap::from([("User-Agent".to_string(), USER_AGENT.to_string())])
 }
 
 /// The genre names among a series' tags (MangaDex also tags formats and themes), in English.
@@ -376,7 +386,7 @@ fn map_detail_manga(api: &ApiManga<DetailAttributes>) -> Manga {
         title: title.clone(),
         original_title: original_title(&title, &attrs.title, &attrs.alt_titles, &attrs.original_language),
         cover_url: api.cover_url(),
-        cover_headers: BTreeMap::new(),
+        cover_headers: cover_headers(),
         author: api.author(),
         description: pick_localized(&attrs.description),
         status: attrs.status.clone(),
