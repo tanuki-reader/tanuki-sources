@@ -1,0 +1,109 @@
+{
+  "formatVersion": 1,
+  "generatedAt": "2027-01-01T19:31:01Z",
+  "sources": [
+    {
+      "id": "mangadex",
+      "name": "MangaDex",
+      "lang": "en",
+      "version": 11,
+      "abi": 4,
+      "nsfw": false,
+      "baseUrl": "https://mangadex.org",
+      "listings": [
+        "popular",
+        "latest",
+        "new"
+      ],
+      "iconUrl": "https://mangadex.org/pwa/icons/icon-180.png",
+      "wasmPath": "wasm/mangadex-v11.wasm",
+      "sha256": "9524d9613eb9b5215066a1c119971ba5e50d8e2a7a08ff90749b61b1a85bc3c1",
+      "size": 163828
+    },
+    {
+      "id": "mangadex-pt-br",
+      "name": "MangaDex",
+      "lang": "pt-BR",
+      "version": 11,
+      "abi": 4,
+      "nsfw": false,
+      "baseUrl": "https://mangadex.org",
+      "listings": [
+        "popular",
+        "latest",
+        "new"
+      ],
+      "iconUrl": "https://mangadex.org/pwa/icons/icon-180.png",
+      "wasmPath": "wasm/mangadex-pt-br-v11.wasm",
+      "sha256": "8d43b6177937653f3d5941efa7bf0d9a045e0a23ce116dfee60f50ebfddd0836",
+      "size": 163844
+    },
+    {
+      "id": "mangafire",
+      "name": "MangaFire",
+      "lang": "en",
+      "version": 8,
+      "abi": 5,
+      "nsfw": false,
+      "baseUrl": "https://mangafire.to",
+      "listings": [
+        "popular",
+        "latest",
+        "new"
+      ],
+      "wasmPath": "wasm/mangafire-v8.wasm",
+      "sha256": "5cce1665e272521aaf4500e0b6c408d652df86b67502faabfb99509cf187dffe",
+      "size": 242602
+    },
+    {
+      "id": "mangafire-pt-br",
+      "name": "MangaFire",
+      "lang": "pt-BR",
+      "version": 8,
+      "abi": 5,
+      "nsfw": false,
+      "baseUrl": "https://mangafire.to",
+      "listings": [
+        "popular",
+        "latest",
+        "new"
+      ],
+      "wasmPath": "wasm/mangafire-pt-br-v8.wasm",
+      "sha256": "9520c7e7d964ca88c23eaeccae28410a3e2c05853363269c950dbb98882544de",
+      "size": 242675
+    },
+    {
+      "id": "mangapill",
+      "name": "MangaPill",
+      "lang": "en",
+      "version": 1,
+      "abi": 4,
+      "nsfw": false,
+      "baseUrl": "https://mangapill.com",
+      "listings": [
+        "popular",
+        "latest",
+        "new"
+      ],
+      "wasmPath": "wasm/mangapill-v1.wasm",
+      "sha256": "11beebe14b8fbd0063adc540c7372787fc8b0fe71940c81d3eab66bdbdc9ff0a",
+      "size": 132853
+    },
+    {
+      "id": "nexusmangas",
+      "name": "Nexus Mangás",
+      "lang": "pt-BR",
+      "version": 1,
+      "abi": 4,
+      "nsfw": false,
+      "baseUrl": "https://nexusmangas.com",
+      "listings": [
+        "popular",
+        "latest"
+      ],
+      "wasmPath": "wasm/nexusmangas-v1.wasm",
+      "sha256": "68ea4199483530f0ecb54891c38ee8787ed5cf3bd7b3ff3b29143910cecec077",
+      "size": 155525
+    }
+  ]
+}
